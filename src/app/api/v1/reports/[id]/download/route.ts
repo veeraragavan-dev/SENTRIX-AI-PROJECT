@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireApiUser } from "@/lib/auth/session";
-import { generatePdfReport, generateCsvReport } from "@/lib/reports/generator";
+import { generatePdfReport, generateCsvReport, getRiskLevelFromScore } from "@/lib/reports/generator";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiUser();
@@ -14,7 +14,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       scan: {
         include: {
           target: true,
-          findings: true,
+          findings: { orderBy: { createdAt: "desc" } },
           modules: true,
         },
       },
@@ -34,6 +34,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${report.fileName}"`,
+        "Cache-Control": "no-store",
       },
     });
   }
@@ -44,14 +45,46 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="${report.fileName}"`,
+        "Cache-Control": "no-store",
       },
     });
   }
 
-  return new NextResponse(JSON.stringify(report.scan, null, 2), {
+  const jsonPayload = {
+    reportId: report.id,
+    generatedAt: report.createdAt,
+    platform: "SENTRIX AI",
+    scan: {
+      id: report.scan.id,
+      status: report.scan.status,
+      scanProfile: report.scan.scanProfile,
+      startedAt: report.scan.startedAt,
+      completedAt: report.scan.completedAt,
+      riskScore: report.scan.riskScore,
+      riskLevel: getRiskLevelFromScore(report.scan.riskScore),
+      summary: report.scan.summary,
+    },
+    target: {
+      id: report.scan.target.id,
+      name: report.scan.target.name,
+      baseUrl: report.scan.target.baseUrl,
+    },
+    severityDistribution: {
+      CRITICAL: report.scan.findings.filter((f) => f.severity === "CRITICAL").length,
+      HIGH: report.scan.findings.filter((f) => f.severity === "HIGH").length,
+      MEDIUM: report.scan.findings.filter((f) => f.severity === "MEDIUM").length,
+      LOW: report.scan.findings.filter((f) => f.severity === "LOW").length,
+      INFO: report.scan.findings.filter((f) => f.severity === "INFO").length,
+    },
+    findings: report.scan.findings,
+    modules: report.scan.modules,
+  };
+
+  return new NextResponse(JSON.stringify(jsonPayload, null, 2), {
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json; charset=utf-8",
       "Content-Disposition": `attachment; filename="${report.fileName}"`,
+      "Cache-Control": "no-store",
     },
   });
 }
