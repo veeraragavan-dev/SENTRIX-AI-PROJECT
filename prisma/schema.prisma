@@ -1,0 +1,410 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+}
+
+enum AuthorizationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum VerificationMethod {
+  DNS_TXT
+  HTTP_WELL_KNOWN
+  MANUAL_APPROVAL
+}
+
+enum ScanStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ScanProfile {
+  QUICK
+  STANDARD
+  DEEP
+  COMPLIANCE
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFO
+}
+
+enum Confidence {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum FindingStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  FALSE_POSITIVE
+  ACCEPTED_RISK
+}
+
+enum ReportFormat {
+  PDF
+  JSON
+  CSV
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELLED
+}
+
+model User {
+  id            String     @id @default(uuid())
+  name          String
+  email         String     @unique
+  passwordHash  String
+  emailVerified DateTime?
+  role          Role       @default(USER)
+  status        UserStatus @default(PENDING_VERIFICATION)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  accounts                 Account[]
+  sessions                 Session[]
+  targets                  ApiTarget[]
+  scans                    Scan[]
+  reports                  Report[]
+  credentials              ApiCredential[]
+  subscription             Subscription?
+  auditLogs                AuditLog[]
+  notifications            Notification[]
+  emailVerificationTokens  EmailVerificationToken[]
+  passwordResetTokens      PasswordResetToken[]
+  usageRecords             UsageRecord[]
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+}
+
+model Account {
+  id                String @id @default(uuid())
+  provider          String
+  providerAccountId String
+  userId            String
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expires])
+}
+
+model ApiTarget {
+  id                  String              @id @default(uuid())
+  userId              String
+  name                String
+  baseUrl             String
+  description         String?
+  authorizationStatus AuthorizationStatus @default(PENDING)
+  verificationMethod  VerificationMethod  @default(HTTP_WELL_KNOWN)
+  verificationToken   String?
+  verifiedAt          DateTime?
+  lastHealthStatus    String?
+  lastHealthCheckedAt DateTime?
+  openApiSpec         Json?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoints   ApiEndpoint[]
+  scans       Scan[]
+  findings    Finding[]
+  credentials ApiCredential[]
+
+  @@unique([userId, baseUrl])
+  @@index([userId])
+  @@index([authorizationStatus])
+}
+
+model ApiEndpoint {
+  id                     String   @id @default(uuid())
+  targetId               String
+  path                   String
+  method                 String
+  description            String?
+  authenticationRequired Boolean  @default(true)
+  riskClassification     Severity @default(LOW)
+  discoveredAt           DateTime @default(now())
+
+  target ApiTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([targetId, path, method])
+  @@index([targetId])
+}
+
+model Scan {
+  id               String      @id @default(uuid())
+  userId           String
+  targetId         String
+  status           ScanStatus  @default(QUEUED)
+  scanProfile      ScanProfile @default(STANDARD)
+  allowedModules   String[]    @default([])
+  rateLimitRps     Int         @default(2)
+  maxDurationSec   Int         @default(60)
+  authorizationAck Boolean     @default(false)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  progress         Int         @default(0)
+  currentModule    String?
+  riskScore        Int?
+  summary          String?
+  logs             Json        @default("[]")
+  errorMessage     String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  target        ApiTarget      @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  modules       ScanModule[]
+  findings      Finding[]
+  reports       Report[]
+  jobExecutions JobExecution[]
+
+  @@index([userId])
+  @@index([targetId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ScanModule {
+  id            String     @id @default(uuid())
+  scanId        String
+  moduleName    String
+  status        ScanStatus @default(QUEUED)
+  resultSummary String?
+  tested        Boolean    @default(false)
+  startedAt     DateTime?
+  completedAt   DateTime?
+
+  scan Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+}
+
+model Finding {
+  id                String        @id @default(uuid())
+  scanId            String
+  targetId          String
+  title             String
+  vulnerabilityType String
+  owaspCategory     String?
+  severity          Severity
+  confidence        Confidence    @default(MEDIUM)
+  endpoint          String
+  description       String
+  evidence          String
+  impact            String
+  remediation       String
+  status            FindingStatus @default(OPEN)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  scan       Scan         @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  target     ApiTarget    @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  aiAnalyses AiAnalysis[]
+
+  @@index([scanId])
+  @@index([targetId])
+  @@index([severity])
+  @@index([status])
+}
+
+model AiAnalysis {
+  id             String   @id @default(uuid())
+  findingId      String
+  provider       String
+  model          String
+  explanation    String
+  rootCause      String?
+  businessImpact String?
+  remediation    String
+  codeExample    String?
+  priority       String?
+  createdAt      DateTime @default(now())
+
+  finding Finding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([findingId])
+}
+
+model Report {
+  id         String       @id @default(uuid())
+  scanId     String
+  userId     String
+  format     ReportFormat
+  storageUrl String?
+  fileName   String
+  createdAt  DateTime     @default(now())
+
+  scan Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+  @@index([userId])
+}
+
+model ApiCredential {
+  id             String   @id @default(uuid())
+  targetId       String
+  userId         String
+  label          String
+  encryptedValue String
+  credentialType String
+  createdAt      DateTime @default(now())
+
+  target ApiTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([targetId])
+  @@index([userId])
+}
+
+model Subscription {
+  id        String             @id @default(uuid())
+  userId    String             @unique
+  plan      SubscriptionPlan   @default(FREE)
+  status    SubscriptionStatus @default(ACTIVE)
+  expiresAt DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  action       String
+  resourceType String
+  resourceId   String?
+  metadata     Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("info")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UsageRecord {
+  id        String   @id @default(uuid())
+  userId    String
+  metric    String
+  quantity  Int      @default(1)
+  period    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, period])
+}
+
+model JobExecution {
+  id             String     @id @default(uuid())
+  scanId         String
+  idempotencyKey String     @unique
+  status         ScanStatus @default(QUEUED)
+  attempts       Int        @default(0)
+  lastError      String?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime   @default(now())
+
+  scan Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+  @@index([status])
+}
