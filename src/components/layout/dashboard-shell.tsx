@@ -16,28 +16,23 @@ import {
   Plus,
   Menu,
   X,
-  Search,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Command Center", icon: LayoutDashboard },
-  { href: "/targets", label: "API Targets", icon: Crosshair },
-  { href: "/scans", label: "Security Scans", icon: Radar },
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/targets", label: "Targets", icon: Crosshair },
+  { href: "/scans", label: "Scans", icon: Radar },
   { href: "/findings", label: "Findings", icon: Bug },
-  { href: "/reports", label: "Security Reports", icon: FileText },
+  { href: "/reports", label: "Reports", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/admin", label: "Admin Console", icon: ShieldCheck },
+  { href: "/admin", label: "Admin", icon: ShieldCheck },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
 
   async function handleLogout() {
     await fetch("/api/v1/auth/logout", { method: "POST" });
@@ -45,40 +40,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     router.refresh();
   }
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/findings?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  }
-
   return (
-    <div className="min-h-screen bg-[#070B10] cyber-grid text-[#F1F5F9] flex">
+    <div className="min-h-screen bg-black cyber-grid text-white flex">
       {/* Desktop Sidebar */}
-      <aside
-        className={cn(
-          "hidden md:flex flex-col border-r border-[#1E2D3D] bg-[#0C121A]/95 backdrop-blur shrink-0 transition-all duration-200",
-          collapsed ? "w-20" : "w-64"
-        )}
-      >
-        <div className="h-16 px-4 flex items-center justify-between border-b border-[#1E2D3D]">
-          <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-[#00FFA3]/15 border border-[#00FFA3]/40 flex items-center justify-center text-[#00FFA3] shadow-[0_0_16px_-4px_rgba(0,255,163,0.45)] shrink-0">
-              <Shield className="w-4 h-4" />
-            </div>
-            {!collapsed && (
-              <span className="font-bold tracking-wider text-sm text-[#F1F5F9] whitespace-nowrap">
-                SENTRIX <span className="text-[#00FFA3]">AI</span>
-              </span>
-            )}
+      <aside className="hidden md:flex w-60 flex-col border-r border-white/10 bg-white/[0.03] backdrop-blur-2xl shrink-0">
+        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/10">
+          <div className="w-8 h-8 rounded-xl bg-[#8B2635]/25 border border-[#8B2635]/50 flex items-center justify-center text-white">
+            <Shield className="w-4 h-4" />
+          </div>
+          <Link href="/" className="font-semibold tracking-tight text-sm text-white">
+            SENTRIX <span className="text-[#C84B5C]">AI</span>
           </Link>
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            aria-label="Toggle sidebar"
-            className="p-1 rounded-md text-[#94A3B8] hover:text-[#00FFA3] hover:bg-[#121B26] transition"
-          >
-            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
@@ -89,35 +61,34 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                title={collapsed ? item.label : undefined}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition",
+                  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition",
                   active
-                    ? "bg-[#00FFA3]/12 text-[#00FFA3] border border-[#00FFA3]/30 shadow-[0_0_18px_-8px_rgba(0,255,163,0.5)]"
-                    : "text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#121B26] border border-transparent"
+                    ? "bg-[#8B2635] text-white shadow-sm"
+                    : "text-white/60 hover:text-white hover:bg-white/[0.06]"
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#1E2D3D] space-y-2">
+        <div className="p-3 border-t border-white/10 space-y-2">
           <Link
             href="/scans/new"
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#00FFA3] text-[#070B10] font-semibold text-sm hover:bg-[#00FFA3]/90 shadow-[0_0_20px_-6px_rgba(0,255,163,0.55)] transition"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white text-black font-medium text-sm hover:bg-white/90 transition"
           >
-            <Plus className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>New Scan</span>}
+            <Plus className="w-4 h-4" />
+            New Scan
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#1E2D3D] text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#121B26] text-sm transition"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-white/60 hover:text-white hover:bg-white/[0.06] text-sm transition"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Sign Out</span>}
+            <LogOut className="w-4 h-4" />
+            Sign Out
           </button>
         </div>
       </aside>
@@ -125,13 +96,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-64 bg-[#0C121A] border-r border-[#1E2D3D] flex flex-col p-4 space-y-4">
+          <div className="fixed inset-0 bg-black/80" onClick={() => setMobileOpen(false)} />
+          <aside className="relative w-60 bg-black border-r border-white/10 flex flex-col p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-bold tracking-wider text-sm">
-                SENTRIX <span className="text-[#00FFA3]">AI</span>
-              </span>
-              <button onClick={() => setMobileOpen(false)} className="text-[#94A3B8]">
+              <span className="font-semibold text-sm">SENTRIX AI</span>
+              <button onClick={() => setMobileOpen(false)} className="text-white/60">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -145,10 +114,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
-                      active
-                        ? "bg-[#00FFA3]/12 text-[#00FFA3] border border-[#00FFA3]/30"
-                        : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium",
+                      active ? "bg-[#8B2635] text-white" : "text-white/60 hover:text-white"
                     )}
                   >
                     <Icon className="w-4 h-4" />
@@ -157,52 +124,31 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            <button
-              onClick={handleLogout}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#1E2D3D] text-[#94A3B8] text-sm"
-            >
-              <LogOut className="w-4 h-4" /> Sign Out
-            </button>
           </aside>
         </div>
       )}
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-[#1E2D3D] bg-[#0C121A]/80 backdrop-blur px-4 md:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="md:hidden p-1.5 rounded-md border border-[#1E2D3D] text-[#94A3B8]"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div className="hidden lg:flex items-center gap-2 text-xs font-mono text-[#00FFA3]">
-              <span className="w-2 h-2 rounded-full bg-[#00FFA3] animate-pulse" />
-              COMMAND CENTER // NON-DESTRUCTIVE MODE
-            </div>
+        <header className="h-16 border-b border-white/10 bg-black/60 backdrop-blur-xl px-5 md:px-8 flex items-center justify-between sticky top-0 z-30">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="md:hidden p-1.5 rounded-lg border border-white/10 text-white/70"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="hidden md:block text-xs text-white/50 tracking-wide">
+            Authorized API Security Platform
           </div>
-
-          <form onSubmit={handleSearch} className="hidden sm:flex items-center relative max-w-xs w-full">
-            <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search findings..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#070B10] border border-[#1E2D3D] text-xs focus:outline-none focus:border-[#00FFA3]"
-            />
-          </form>
-
           <Link
             href="/scans/new"
-            className="px-3 py-1.5 rounded-lg bg-[#00D9FF]/15 text-[#00D9FF] border border-[#00D9FF]/30 text-xs font-semibold hover:bg-[#00D9FF]/25 transition whitespace-nowrap"
+            className="px-4 py-1.5 rounded-full bg-[#8B2635] text-white text-xs font-medium hover:bg-[#a02d3e] transition"
           >
-            + Launch Scan
+            Launch Scan
           </Link>
         </header>
 
-        <main className="flex-1 p-5 md:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-5 md:p-8 max-w-6xl w-full mx-auto">{children}</main>
       </div>
     </div>
   );
