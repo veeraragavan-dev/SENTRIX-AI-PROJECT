@@ -77,8 +77,17 @@ export async function POST(req: NextRequest) {
     resourceId: scan.id,
   });
 
-  // Trigger non-blocking background execution (replace with Inngest/Trigger.dev event in production scale)
-  void processScanJob(scan.id);
+  // Run bounded, non-destructive scan checks and persist results before returning
+  // (ensures serverless environments like Vercel do not freeze execution mid-scan)
+  await processScanJob(scan.id);
 
-  return NextResponse.json({ success: true, data: scan }, { status: 201 });
+  const completedScan = await prisma.scan.findFirst({
+    where: { id: scan.id, userId: auth.user.id },
+    include: {
+      target: { select: { id: true, name: true, baseUrl: true } },
+      _count: { select: { findings: true } },
+    },
+  });
+
+  return NextResponse.json({ success: true, data: completedScan ?? scan }, { status: 201 });
 }
