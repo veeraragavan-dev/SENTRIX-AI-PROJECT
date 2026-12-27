@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Shield, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Shield, Eye, EyeOff, Loader2, Lock } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,15 +39,37 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080D12] cyber-grid flex items-center justify-center p-6">
-      <div className="glass-panel rounded-2xl p-8 w-full max-w-md space-y-6">
+    <div
+      className="relative min-h-screen w-full flex items-center justify-center lg:justify-end p-6 lg:pr-20 overflow-hidden bg-[#070B10]"
+      style={{
+        backgroundImage: "url('/images/sentrix-login-bg.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      {/* Responsive dark overlay: stronger on mobile for readability, subtle gradient on desktop to keep hooded hacker visible on left */}
+      <div className="absolute inset-0 bg-[#070B10]/70 lg:bg-gradient-to-r lg:from-transparent lg:via-[#070B10]/35 lg:to-[#070B10]/85 pointer-events-none" />
+
+      {/* Subtle ambient glow accents */}
+      <div className="absolute top-1/4 right-1/4 w-72 h-72 rounded-full bg-[#00FFA3]/10 blur-3xl pointer-events-none animate-scan-pulse" />
+      <div className="absolute bottom-1/4 right-10 w-64 h-64 rounded-full bg-[#00D9FF]/10 blur-3xl pointer-events-none animate-scan-pulse" />
+
+      {/* Login Card */}
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#00FFA3]/25 bg-[#0C121A]/85 backdrop-blur-xl p-8 space-y-6 shadow-[0_0_50px_-15px_rgba(0,255,163,0.35)]">
         <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2 font-bold text-lg">
-            <Shield className="w-6 h-6 text-[#00F5A0]" />
-            <span>SENTRIX <span className="text-[#00F5A0]">AI</span></span>
+          <Link href="/" className="inline-flex items-center gap-2.5 font-bold text-xl tracking-wider">
+            <div className="w-10 h-10 rounded-xl bg-[#00FFA3]/15 border border-[#00FFA3]/40 flex items-center justify-center text-[#00FFA3] shadow-[0_0_20px_-4px_rgba(0,255,163,0.5)]">
+              <Shield className="w-5 h-5" />
+            </div>
+            <span>
+              SENTRIX <span className="text-[#00FFA3]">AI</span>
+            </span>
           </Link>
-          <h1 className="text-xl font-semibold">Sign in to your console</h1>
-          <p className="text-xs text-[#94A3B8]">Authorized API security testing platform</p>
+          <h1 className="text-xl font-semibold text-[#F1F5F9]">Sign in to Command Center</h1>
+          <p className="text-xs text-[#94A3B8] font-mono">
+            AUTHORIZED ACCESS // NON-DESTRUCTIVE SECURITY
+          </p>
         </div>
 
         {error && (
@@ -58,14 +80,14 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#94A3B8]">Email</label>
+            <label className="text-xs font-medium text-[#94A3B8]">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="analyst@sentrix.ai"
-              className="w-full px-3.5 py-2.5 rounded-lg bg-[#080D12] border border-[#243442] text-sm focus:outline-none focus:border-[#00F5A0]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#070B10]/90 border border-[#1E2D3D] text-sm text-[#F1F5F9] placeholder-[#64748B] focus:outline-none focus:border-[#00FFA3] focus:shadow-[0_0_12px_-4px_rgba(0,255,163,0.4)] transition"
             />
           </div>
 
@@ -78,12 +100,13 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#080D12] border border-[#243442] text-sm focus:outline-none focus:border-[#00F5A0]"
+                className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#070B10]/90 border border-[#1E2D3D] text-sm text-[#F1F5F9] placeholder-[#64748B] focus:outline-none focus:border-[#00FFA3] focus:shadow-[0_0_12px_-4px_rgba(0,255,163,0.4)] transition"
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F1F5F9]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#00FFA3] transition"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -96,11 +119,11 @@ export default function LoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="accent-[#00F5A0]"
+                className="accent-[#00FFA3]"
               />
               Remember me
             </label>
-            <Link href="/forgot-password" className="text-[#00C2FF] hover:underline">
+            <Link href="/forgot-password" className="text-[#00D9FF] hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -108,16 +131,16 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-[#00F5A0] text-[#080D12] font-semibold text-sm hover:bg-[#00F5A0]/90 disabled:opacity-50 inline-flex items-center justify-center gap-2 transition"
+            className="w-full py-2.5 rounded-lg bg-[#00FFA3] text-[#070B10] font-semibold text-sm hover:bg-[#00FFA3]/90 shadow-[0_0_24px_-6px_rgba(0,255,163,0.6)] disabled:opacity-50 inline-flex items-center justify-center gap-2 transition"
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Sign In
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+            {loading ? "Authenticating..." : "Sign In"}
           </button>
         </form>
 
         <p className="text-center text-xs text-[#94A3B8]">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-[#00F5A0] hover:underline">
+          <Link href="/register" className="text-[#00FFA3] hover:underline font-medium">
             Create one
           </Link>
         </p>
