@@ -13,7 +13,7 @@ export const registerSchema = z
       .regex(/[0-9]/, "Password must include a number"),
     confirmPassword: z.string(),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "You must accept the terms of service" }),
+      message: "You must accept the terms of service",
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -65,9 +65,7 @@ export const createScanSchema = z.object({
   rateLimitRps: z.number().int().min(1).max(10).default(2),
   maxDurationSec: z.number().int().min(10).max(300).default(60),
   authorizationAck: z.literal(true, {
-    errorMap: () => ({
-      message: "You must confirm authorization to assess this API target.",
-    }),
+    message: "You must confirm authorization to assess this API target.",
   }),
 });
 
