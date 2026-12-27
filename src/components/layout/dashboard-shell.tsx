@@ -45,9 +45,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-60 flex-col border-r border-[#D8CDB5] bg-[#EFE8DA]/90 backdrop-blur-xl shrink-0">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-[#D8CDB5]">
-          <div className="w-8 h-8 rounded-xl bg-[#57120F] flex items-center justify-center text-[#F5F0E6]">
-            <Shield className="w-4 h-4" />
-          </div>
+          <img
+            src="/images/sentrix-logo.png"
+            alt="SENTRIX AI logo"
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <Link href="/" className="font-semibold tracking-tight text-sm text-[#2A1710]">
             SENTRIX <span className="text-[#57120F]">AI</span>
           </Link>

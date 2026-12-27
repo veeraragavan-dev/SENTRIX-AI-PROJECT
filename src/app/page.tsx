@@ -26,9 +26,11 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-[#D8CDB5] bg-[#F5F0E6]/85 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <div className="w-8 h-8 rounded-xl bg-[#57120F] flex items-center justify-center text-[#F5F0E6]">
-              <Shield className="w-4 h-4" />
-            </div>
+            <img
+              src="/images/sentrix-logo.png"
+              alt="SENTRIX AI logo"
+              className="w-9 h-9 object-contain"
+            />
             <span>
               SENTRIX <span className="text-[#57120F]">AI</span>
             </span>

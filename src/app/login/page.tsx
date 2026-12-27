@@ -43,9 +43,11 @@ export default function LoginPage() {
       <div className="w-full max-w-md rounded-3xl border border-[#D8CDB5] bg-[#FFFEFC] p-8 sm:p-10 space-y-6 shadow-[0_12px_40px_-20px_rgba(42,23,16,0.18)]">
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5 font-semibold text-lg tracking-tight text-[#2A1710]">
-            <div className="w-9 h-9 rounded-xl bg-[#57120F] flex items-center justify-center text-[#F5F0E6]">
-              <Shield className="w-5 h-5" />
-            </div>
+            <img
+              src="/images/sentrix-logo.png"
+              alt="SENTRIX AI logo"
+              className="w-10 h-10 object-contain"
+            />
             <span>
               SENTRIX <span className="text-[#57120F]">AI</span>
             </span>
