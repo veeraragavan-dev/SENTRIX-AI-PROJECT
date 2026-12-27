@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #080d12;
-  --surface: #101820;
-  --surface-2: #16212b;
-  --primary: #00f5a0;
-  --cyan: #00c2ff;
+  --bg: #070b10;
+  --surface: #0c121a;
+  --surface-2: #121b26;
+  --primary: #00ffa3;
+  --cyan: #00d9ff;
   --text: #f1f5f9;
   --text-muted: #94a3b8;
-  --border: #243442;
+  --border: #1e2d3d;
   --critical: #ef4444;
   --high: #f97316;
   --medium: #eab308;
@@ -25,13 +25,45 @@ body {
 
 .cyber-grid {
   background-image:
-    linear-gradient(to right, rgba(36, 52, 66, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(36, 52, 66, 0.25) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(0, 255, 163, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 217, 255, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 .glass-panel {
-  background: rgba(16, 24, 32, 0.85);
-  border: 1px solid #243442;
-  backdrop-filter: blur(12px);
+  background: rgba(12, 18, 26, 0.82);
+  border: 1px solid #1e2d3d;
+  backdrop-filter: blur(14px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(0, 255, 163, 0.28);
+  box-shadow: 0 0 24px -12px rgba(0, 255, 163, 0.25);
+}
+
+@keyframes radar-sweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 4s linear infinite;
+}
+
+@keyframes scan-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-scan-pulse {
+  animation: scan-pulse 2s ease-in-out infinite;
 }
