@@ -21,12 +21,12 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/targets", label: "Targets", icon: Crosshair },
-  { href: "/scans", label: "Scans", icon: Radar },
+  { href: "/targets", label: "API Targets", icon: Crosshair },
+  { href: "/scans", label: "Security Scans", icon: Radar },
   { href: "/findings", label: "Findings", icon: Bug },
-  { href: "/reports", label: "Reports", icon: FileText },
+  { href: "/reports", label: "Security Reports", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/admin", label: "Admin", icon: ShieldCheck },
+  { href: "/admin", label: "Admin Console", icon: ShieldCheck },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -41,15 +41,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-black cyber-grid text-white flex">
+    <div className="min-h-screen bg-[#F5F0E6] text-[#2A1710] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-60 flex-col border-r border-white/10 bg-white/[0.03] backdrop-blur-2xl shrink-0">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/10">
-          <div className="w-8 h-8 rounded-xl bg-[#8B2635]/25 border border-[#8B2635]/50 flex items-center justify-center text-white">
+      <aside className="hidden md:flex w-60 flex-col border-r border-[#D8CDB5] bg-[#EFE8DA]/90 backdrop-blur-xl shrink-0">
+        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-[#D8CDB5]">
+          <div className="w-8 h-8 rounded-xl bg-[#57120F] flex items-center justify-center text-[#F5F0E6]">
             <Shield className="w-4 h-4" />
           </div>
-          <Link href="/" className="font-semibold tracking-tight text-sm text-white">
-            SENTRIX <span className="text-[#C84B5C]">AI</span>
+          <Link href="/" className="font-semibold tracking-tight text-sm text-[#2A1710]">
+            SENTRIX <span className="text-[#57120F]">AI</span>
           </Link>
         </div>
 
@@ -64,8 +64,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition",
                   active
-                    ? "bg-[#8B2635] text-white shadow-sm"
-                    : "text-white/60 hover:text-white hover:bg-white/[0.06]"
+                    ? "bg-[#57120F] text-[#F5F0E6] shadow-sm"
+                    : "text-[#2A1710]/70 hover:text-[#2A1710] hover:bg-[#D8CDB5]/50"
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -75,17 +75,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-white/10 space-y-2">
+        <div className="p-3 border-t border-[#D8CDB5] space-y-2">
           <Link
             href="/scans/new"
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white text-black font-medium text-sm hover:bg-white/90 transition"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#57120F] text-[#F5F0E6] font-medium text-sm hover:bg-[#642016] transition"
           >
             <Plus className="w-4 h-4" />
             New Scan
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-white/60 hover:text-white hover:bg-white/[0.06] text-sm transition"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-[#2A1710]/70 hover:text-[#57120F] hover:bg-[#D8CDB5]/50 text-sm transition"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
@@ -96,11 +96,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          <div className="fixed inset-0 bg-black/80" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-60 bg-black border-r border-white/10 flex flex-col p-4 space-y-4">
+          <div className="fixed inset-0 bg-[#2A1710]/40" onClick={() => setMobileOpen(false)} />
+          <aside className="relative w-60 bg-[#F5F0E6] border-r border-[#D8CDB5] flex flex-col p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-sm">SENTRIX AI</span>
-              <button onClick={() => setMobileOpen(false)} className="text-white/60">
+              <span className="font-semibold text-sm text-[#2A1710]">SENTRIX AI</span>
+              <button onClick={() => setMobileOpen(false)} className="text-[#2A1710]/70">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -115,7 +115,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     onClick={() => setMobileOpen(false)}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium",
-                      active ? "bg-[#8B2635] text-white" : "text-white/60 hover:text-white"
+                      active ? "bg-[#57120F] text-[#F5F0E6]" : "text-[#2A1710]/70 hover:bg-[#D8CDB5]/50"
                     )}
                   >
                     <Icon className="w-4 h-4" />
@@ -130,19 +130,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-white/10 bg-black/60 backdrop-blur-xl px-5 md:px-8 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-16 border-b border-[#D8CDB5] bg-[#F5F0E6]/85 backdrop-blur-xl px-5 md:px-8 flex items-center justify-between sticky top-0 z-30">
           <button
             onClick={() => setMobileOpen(true)}
-            className="md:hidden p-1.5 rounded-lg border border-white/10 text-white/70"
+            className="md:hidden p-1.5 rounded-lg border border-[#D8CDB5] text-[#2A1710]"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="hidden md:block text-xs text-white/50 tracking-wide">
+          <div className="hidden md:block text-xs text-[#2A1710]/60 tracking-wide">
             Authorized API Security Platform
           </div>
           <Link
             href="/scans/new"
-            className="px-4 py-1.5 rounded-full bg-[#8B2635] text-white text-xs font-medium hover:bg-[#a02d3e] transition"
+            className="px-4 py-1.5 rounded-full bg-[#57120F] text-[#F5F0E6] text-xs font-medium hover:bg-[#642016] transition"
           >
             Launch Scan
           </Link>
