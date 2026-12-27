@@ -13,19 +13,9 @@ interface ScanItem {
   scanProfile: string;
   progress: number;
   riskScore: number | null;
-  summary: string | null;
-  errorMessage: string | null;
   createdAt: string;
-  startedAt: string | null;
-  completedAt: string | null;
-  target: {
-    id: string;
-    name: string;
-    baseUrl: string;
-  };
-  _count: {
-    findings: number;
-  };
+  target: { id: string; name: string; baseUrl: string };
+  _count: { findings: number };
 }
 
 export default function ScansPage() {
@@ -54,26 +44,15 @@ export default function ScansPage() {
     void loadScans();
   }, [loadScans]);
 
-  useEffect(() => {
-    const hasActive = scans.some((s) => s.status === "QUEUED" || s.status === "RUNNING");
-    if (!hasActive) return;
-    const timer = setInterval(() => {
-      void loadScans();
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [scans, loadScans]);
-
   return (
     <DashboardShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Radar className="w-6 h-6 text-[#00F5A0]" /> Security Scans
+            <h1 className="text-2xl font-semibold flex items-center gap-2 text-[#2A1710]">
+              <Radar className="w-6 h-6 text-[#57120F]" /> Security Scans
             </h1>
-            <p className="text-sm text-[#94A3B8]">
-              View scan history, progress, risk scores, and execution logs.
-            </p>
+            <p className="text-sm text-[#766B60]">View scan history, progress, risk scores, and execution logs.</p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -81,13 +60,13 @@ export default function ScansPage() {
                 setLoading(true);
                 void loadScans();
               }}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#243442] text-sm text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#16212B] transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#D8CDB5] bg-[#FFFEFC] text-sm text-[#2A1710] hover:border-[#57120F] transition"
             >
               <RefreshCw className="w-4 h-4" /> Refresh
             </button>
             <Link
               href="/scans/new"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#00F5A0] text-[#080D12] font-semibold text-sm hover:bg-[#00F5A0]/90 transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#57120F] text-[#F5F0E6] font-medium text-sm hover:bg-[#642016] transition"
             >
               <Plus className="w-4 h-4" /> New Scan
             </Link>
@@ -95,93 +74,55 @@ export default function ScansPage() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 py-3 text-xs text-[#EF4444] flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+          <div className="rounded-xl border border-[#57120F]/30 bg-[#57120F]/10 px-4 py-3 text-xs text-[#57120F] flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" /> {error}
           </div>
         )}
 
         {loading ? (
-          <div className="glass-panel rounded-xl p-10 text-center space-y-3">
-            <Loader2 className="w-6 h-6 text-[#00F5A0] animate-spin mx-auto" />
-            <p className="text-xs text-[#94A3B8]">Loading security scans...</p>
+          <div className="glass-panel rounded-2xl p-10 text-center">
+            <Loader2 className="w-6 h-6 text-[#57120F] animate-spin mx-auto" />
           </div>
         ) : scans.length === 0 ? (
-          <div className="glass-panel rounded-xl p-10 text-center space-y-3">
-            <Radar className="w-8 h-8 text-[#94A3B8]/50 mx-auto" />
-            <h2 className="font-semibold text-sm">No Scans Executed Yet</h2>
-            <p className="text-xs text-[#94A3B8]">
-              Verify an API target and launch a safe, non-destructive scan to see live progress and results.
+          <div className="glass-panel rounded-2xl p-10 text-center space-y-3">
+            <Radar className="w-8 h-8 text-[#766B60]/50 mx-auto" />
+            <h2 className="font-semibold text-sm text-[#2A1710]">No Scans Executed Yet</h2>
+            <p className="text-xs text-[#766B60]">
+              Verify an API target and launch a safe, non-destructive scan.
             </p>
-            <Link
-              href="/scans/new"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#00F5A0] text-[#080D12] font-semibold text-xs mt-2"
-            >
-              <Plus className="w-3.5 h-3.5" /> Launch First Scan
-            </Link>
           </div>
         ) : (
-          <div className="glass-panel rounded-xl overflow-x-auto">
+          <div className="glass-panel rounded-2xl overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#16212B]/60 text-xs uppercase text-[#94A3B8] border-b border-[#243442]">
+              <thead className="bg-[#EFE8DA]/60 text-xs uppercase text-[#766B60] border-b border-[#D8CDB5]">
                 <tr>
                   <th className="px-5 py-3">Target</th>
                   <th className="px-5 py-3">Profile</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Progress</th>
                   <th className="px-5 py-3">Findings</th>
                   <th className="px-5 py-3">Risk Score</th>
                   <th className="px-5 py-3">Created</th>
                   <th className="px-5 py-3 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#243442]">
+              <tbody className="divide-y divide-[#D8CDB5]">
                 {scans.map((scan) => (
-                  <tr key={scan.id} className="hover:bg-[#16212B]/40">
+                  <tr key={scan.id} className="hover:bg-[#EFE8DA]/40">
                     <td className="px-5 py-3.5">
-                      <div className="font-medium text-[#F1F5F9]">{scan.target.name}</div>
-                      <div className="font-mono text-[11px] text-[#00C2FF]">{scan.target.baseUrl}</div>
+                      <div className="font-medium text-[#2A1710]">{scan.target.name}</div>
+                      <div className="font-mono text-[11px] text-[#642016]">{scan.target.baseUrl}</div>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-[#94A3B8]">{scan.scanProfile}</td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={scan.status} />
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#766B60]">{scan.scanProfile}</td>
+                    <td className="px-5 py-3.5"><StatusBadge status={scan.status} /></td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#2A1710]">{scan._count.findings}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#57120F]">
+                      {scan.riskScore !== null ? `${scan.riskScore}/100` : "—"}
                     </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <div className="w-20 h-1.5 rounded-full bg-[#243442] overflow-hidden">
-                          <div
-                            className="h-full bg-[#00F5A0] transition-all"
-                            style={{ width: `${scan.progress}%` }}
-                          />
-                        </div>
-                        <span className="font-mono text-xs text-[#94A3B8]">{scan.progress}%</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs">{scan._count.findings}</td>
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold">
-                      {scan.riskScore !== null ? (
-                        <span
-                          className={
-                            scan.riskScore >= 80
-                              ? "text-[#00F5A0]"
-                              : scan.riskScore >= 50
-                              ? "text-[#EAB308]"
-                              : "text-[#EF4444]"
-                          }
-                        >
-                          {scan.riskScore}/100
-                        </span>
-                      ) : (
-                        <span className="text-[#94A3B8]">—</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[#94A3B8]">
-                      {formatDateTime(scan.createdAt)}
-                    </td>
+                    <td className="px-5 py-3.5 text-xs text-[#766B60]">{formatDateTime(scan.createdAt)}</td>
                     <td className="px-5 py-3.5 text-right">
                       <Link
                         href={`/scans/${scan.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#00C2FF]/15 text-[#00C2FF] text-xs hover:bg-[#00C2FF]/25 transition"
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#57120F]/10 text-[#57120F] text-xs font-medium hover:bg-[#57120F]/20"
                       >
                         View <ExternalLink className="w-3 h-3" />
                       </Link>

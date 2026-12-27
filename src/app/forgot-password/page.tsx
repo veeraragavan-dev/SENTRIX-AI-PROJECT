@@ -26,16 +26,18 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080D12] cyber-grid flex items-center justify-center p-6">
-      <div className="glass-panel rounded-2xl p-8 w-full max-w-md space-y-5">
+    <div className="min-h-screen bg-[#F5F0E6] text-[#2A1710] flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-3xl border border-[#D8CDB5] bg-[#FFFEFC] p-8 space-y-5 shadow-[0_12px_40px_-20px_rgba(42,23,16,0.18)]">
         <div className="text-center space-y-2">
-          <Shield className="w-6 h-6 text-[#00F5A0] mx-auto" />
+          <div className="w-9 h-9 rounded-xl bg-[#57120F] flex items-center justify-center text-[#F5F0E6] mx-auto">
+            <Shield className="w-5 h-5" />
+          </div>
           <h1 className="text-xl font-semibold">Reset your password</h1>
-          <p className="text-xs text-[#94A3B8]">Enter your account email to receive a reset link.</p>
+          <p className="text-xs text-[#766B60]">Enter your account email to receive a reset link.</p>
         </div>
 
         {message && (
-          <div className="rounded-lg border border-[#00F5A0]/40 bg-[#00F5A0]/10 px-4 py-2.5 text-xs text-[#00F5A0]">
+          <div className="rounded-xl border border-[#D8CDB5] bg-[#F5F0E6] px-4 py-2.5 text-xs text-[#2A1710]">
             {message}
           </div>
         )}
@@ -47,20 +49,22 @@ export default function ForgotPasswordPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#080D12] border border-[#243442] text-sm focus:outline-none focus:border-[#00F5A0]"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFEFC] border border-[#D8CDB5] text-sm text-[#2A1710] placeholder-[#918579] focus:outline-none focus:border-[#57120F]"
           />
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-[#00F5A0] text-[#080D12] font-semibold text-sm hover:bg-[#00F5A0]/90 inline-flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-full bg-[#57120F] text-[#F5F0E6] font-medium text-sm hover:bg-[#642016] inline-flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Send Reset Link
           </button>
         </form>
 
-        <p className="text-center text-xs text-[#94A3B8]">
-          <Link href="/login" className="text-[#00C2FF] hover:underline">Back to Sign In</Link>
+        <p className="text-center text-xs text-[#766B60]">
+          <Link href="/login" className="text-[#57120F] hover:underline font-medium">
+            Back to Sign In
+          </Link>
         </p>
       </div>
     </div>

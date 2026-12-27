@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
 
 const SEVERITY_STYLES: Record<string, string> = {
-  CRITICAL: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30",
-  HIGH: "bg-[#F97316]/15 text-[#F97316] border-[#F97316]/30",
-  MEDIUM: "bg-[#EAB308]/15 text-[#EAB308] border-[#EAB308]/30",
-  LOW: "bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/30",
-  INFO: "bg-[#00C2FF]/15 text-[#00C2FF] border-[#00C2FF]/30",
+  CRITICAL: "bg-[#57120F] text-[#F5F0E6] border-[#57120F]",
+  HIGH: "bg-[#642016]/15 text-[#642016] border-[#642016]/40",
+  MEDIUM: "bg-[#D8CDB5]/60 text-[#2A1710] border-[#D8CDB5]",
+  LOW: "bg-[#F5F0E6] text-[#766B60] border-[#D8CDB5]",
+  INFO: "bg-[#F5F0E6] text-[#2A1710] border-[#D8CDB5]",
 };
 
 export function SeverityBadge({ severity, className }: { severity: string; className?: string }) {
@@ -13,7 +13,7 @@ export function SeverityBadge({ severity, className }: { severity: string; class
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border",
+        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border",
         SEVERITY_STYLES[key] ?? SEVERITY_STYLES.INFO,
         className
       )}
@@ -24,15 +24,15 @@ export function SeverityBadge({ severity, className }: { severity: string; class
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  COMPLETED: "bg-[#00F5A0]/15 text-[#00F5A0] border-[#00F5A0]/30",
-  VERIFIED: "bg-[#00F5A0]/15 text-[#00F5A0] border-[#00F5A0]/30",
-  RUNNING: "bg-[#00C2FF]/15 text-[#00C2FF] border-[#00C2FF]/30",
-  QUEUED: "bg-[#94A3B8]/15 text-[#94A3B8] border-[#94A3B8]/30",
-  PENDING: "bg-[#EAB308]/15 text-[#EAB308] border-[#EAB308]/30",
-  FAILED: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30",
-  CANCELLED: "bg-[#94A3B8]/15 text-[#94A3B8] border-[#94A3B8]/30",
-  OPEN: "bg-[#F97316]/15 text-[#F97316] border-[#F97316]/30",
-  RESOLVED: "bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/30",
+  COMPLETED: "bg-[#57120F]/10 text-[#57120F] border-[#57120F]/30",
+  VERIFIED: "bg-[#57120F]/10 text-[#57120F] border-[#57120F]/30",
+  RUNNING: "bg-[#642016]/10 text-[#642016] border-[#642016]/30",
+  QUEUED: "bg-[#F5F0E6] text-[#766B60] border-[#D8CDB5]",
+  PENDING: "bg-[#D8CDB5]/50 text-[#2A1710] border-[#D8CDB5]",
+  FAILED: "bg-[#57120F] text-[#F5F0E6] border-[#57120F]",
+  CANCELLED: "bg-[#F5F0E6] text-[#766B60] border-[#D8CDB5]",
+  OPEN: "bg-[#642016]/15 text-[#642016] border-[#642016]/30",
+  RESOLVED: "bg-[#F5F0E6] text-[#2A1710] border-[#D8CDB5]",
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
@@ -40,7 +40,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-medium border",
+        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border",
         STATUS_STYLES[key] ?? STATUS_STYLES.QUEUED,
         className
       )}

@@ -40,12 +40,11 @@ export default function NewScanPage() {
           setError(json.error?.message || "Please sign in to view your verified targets.");
           return;
         }
-        const list = (json.data ?? []) as TargetOption[];
-        const verifiedTargets = list.filter((t) => t.authorizationStatus === "VERIFIED");
-        setTargets(verifiedTargets);
-        if (verifiedTargets.length > 0) {
-          setTargetId(verifiedTargets[0].id);
-        }
+        const verified = ((json.data ?? []) as TargetOption[]).filter(
+          (t) => t.authorizationStatus === "VERIFIED"
+        );
+        setTargets(verified);
+        if (verified.length > 0) setTargetId(verified[0].id);
       })
       .catch(() => setError("Network error while loading API targets."))
       .finally(() => setTargetsLoading(false));
@@ -79,11 +78,7 @@ export default function NewScanPage() {
         setError(json.error?.message || "Failed to start scan.");
         return;
       }
-      if (json.data?.id) {
-        router.push(`/scans/${json.data.id}`);
-      } else {
-        router.push("/scans");
-      }
+      router.push(json.data?.id ? `/scans/${json.data.id}` : "/scans");
     } catch {
       setError("Network error while starting scan.");
     } finally {
@@ -95,41 +90,40 @@ export default function NewScanPage() {
     <DashboardShell>
       <div className="max-w-3xl space-y-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Radar className="w-6 h-6 text-[#00F5A0]" /> Launch New Security Scan
+          <h1 className="text-2xl font-semibold flex items-center gap-2 text-[#2A1710]">
+            <Radar className="w-6 h-6 text-[#57120F]" /> Launch New Security Scan
           </h1>
-          <p className="text-sm text-[#94A3B8]">
+          <p className="text-sm text-[#766B60]">
             Configure bounded, non-destructive security checks against a verified target.
           </p>
         </div>
 
         {error && (
-          <div className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 py-2.5 text-xs text-[#EF4444] flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+          <div className="rounded-xl border border-[#57120F]/30 bg-[#57120F]/10 px-4 py-2.5 text-xs text-[#57120F] flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" /> {error}
           </div>
         )}
 
         {!targetsLoading && targets.length === 0 && (
-          <div className="rounded-lg border border-[#EAB308]/40 bg-[#EAB308]/10 px-4 py-3 text-xs text-[#EAB308]">
+          <div className="rounded-xl border border-[#D8CDB5] bg-[#FFFEFC] px-4 py-3 text-xs text-[#2A1710]">
             No verified API targets found. Go to{" "}
-            <Link href="/targets" className="underline font-semibold">
+            <Link href="/targets" className="text-[#57120F] underline font-semibold">
               API Targets
             </Link>
-            , add your target URL, and click <strong>Verify</strong> before launching a scan.
+            , add your target URL, and click <strong>Verify</strong> first.
           </div>
         )}
 
-        <form onSubmit={handleStart} className="glass-panel rounded-xl p-6 space-y-6">
+        <form onSubmit={handleStart} className="glass-panel rounded-2xl p-6 space-y-6">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#94A3B8]">Authorized Target</label>
+              <label className="text-xs font-medium text-[#2A1710]">Authorized Target</label>
               <select
                 required
                 disabled={targetsLoading || targets.length === 0}
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg bg-[#080D12] border border-[#243442] text-sm focus:outline-none focus:border-[#00F5A0] disabled:opacity-50"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFEFC] border border-[#D8CDB5] text-sm text-[#2A1710] focus:outline-none focus:border-[#57120F] disabled:opacity-50"
               >
                 {targetsLoading ? (
                   <option value="">Loading verified targets...</option>
@@ -145,11 +139,11 @@ export default function NewScanPage() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#94A3B8]">Scan Profile</label>
+              <label className="text-xs font-medium text-[#2A1710]">Scan Profile</label>
               <select
                 value={scanProfile}
                 onChange={(e) => setScanProfile(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg bg-[#080D12] border border-[#243442] text-sm focus:outline-none focus:border-[#00F5A0]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFEFC] border border-[#D8CDB5] text-sm text-[#2A1710] focus:outline-none focus:border-[#57120F]"
               >
                 <option value="QUICK">Quick</option>
                 <option value="STANDARD">Standard</option>
@@ -160,35 +154,35 @@ export default function NewScanPage() {
           </div>
 
           <div className="space-y-2.5">
-            <label className="text-xs font-medium text-[#94A3B8]">Allowed Assessment Modules</label>
+            <label className="text-xs font-medium text-[#2A1710]">Allowed Assessment Modules</label>
             <div className="grid sm:grid-cols-2 gap-2.5">
               {SCAN_MODULES.map((m) => (
                 <label
                   key={m.id}
-                  className="flex items-start gap-2.5 p-3 rounded-lg border border-[#243442] bg-[#080D12]/60 cursor-pointer hover:border-[#00F5A0]/40"
+                  className="flex items-start gap-2.5 p-3 rounded-xl border border-[#D8CDB5] bg-[#FFFEFC] cursor-pointer hover:border-[#57120F]"
                 >
                   <input
                     type="checkbox"
                     checked={selectedModules.includes(m.id)}
                     onChange={() => toggleModule(m.id)}
-                    className="accent-[#00F5A0] mt-0.5"
+                    className="accent-[#57120F] mt-0.5"
                   />
                   <div>
-                    <div className="text-xs font-semibold">{m.label}</div>
-                    <div className="text-[11px] text-[#94A3B8]">{m.description}</div>
+                    <div className="text-xs font-semibold text-[#2A1710]">{m.label}</div>
+                    <div className="text-[11px] text-[#766B60]">{m.description}</div>
                   </div>
                 </label>
               ))}
             </div>
           </div>
 
-          <label className="flex items-start gap-2.5 text-xs text-[#94A3B8] cursor-pointer">
+          <label className="flex items-start gap-2.5 text-xs text-[#766B60] cursor-pointer">
             <input
               type="checkbox"
               required
               checked={authorizationAck}
               onChange={(e) => setAuthorizationAck(e.target.checked)}
-              className="accent-[#00F5A0] mt-0.5"
+              className="accent-[#57120F] mt-0.5"
             />
             I confirm that I own or have explicit written authorization to perform non-destructive security testing against the selected API target.
           </label>
@@ -196,7 +190,7 @@ export default function NewScanPage() {
           <button
             type="submit"
             disabled={loading || !targetId || selectedModules.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#00F5A0] text-[#080D12] font-semibold text-sm hover:bg-[#00F5A0]/90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#57120F] text-[#F5F0E6] font-medium text-sm hover:bg-[#642016] disabled:opacity-50 transition"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {loading ? "Running Safe Scan..." : "Start Safe Scan"}
